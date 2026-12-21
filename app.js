@@ -116,6 +116,7 @@
     { k: 'mercy', label: 'Batas tumbang', sub: 'Tereliminasi kalau pegang sebanyak ini', min: 10, max: 60 },
     { k: 'target', label: 'Target poin', sub: 'Menang game', min: 100, max: 5000, stepBy: 100 },
     { k: 'mercyOn', label: 'Aturan tumbang (mercy)', bool: true },
+    { k: 'mercyEnd', label: 'Ada yang tumbang = ronde langsung selesai (kartu paling sedikit yang menang)', bool: true },
     { k: 'stack', label: 'Boleh numpuk kartu tambah', bool: true },
     { k: 'sevenZero', label: '7 tukar kartu, 0 oper kartu', bool: true },
     { k: 'twins', label: 'Kartu kembar boleh keluar bareng', bool: true },
@@ -658,7 +659,7 @@
   }
 
   // ---------- online: host runs the rules, friends send actions ----------
-  const BUILD = 'r22'; // shown on the room screen so everyone can check they run the same version
+  const BUILD = 'r23'; // shown on the room screen so everyone can check they run the same version
   $('verTag').textContent = 'versi ' + BUILD;
   $('wReq').textContent = (Net.usePeer() ? 'Cukup bagikan link game ini dan kode room-nya, tanpa login. ' : 'Syarat: semua pemain login Claude dan diundang lewat tombol Share sebagai Editor. ') + 'Pengaturan dek dan aturan diambil dari lobi host.';
   const ON = { diag: '', conn: false, mode: 'solo', room: null, code: '', hostPeer: null, seatByCid: {}, lastSeq: {}, mySeq: 0, acts: [], online: new Set(), order: {}, peers: [], beat: 0, hostGone: 0, bots: 0, error: '' };

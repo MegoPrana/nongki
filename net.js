@@ -211,7 +211,7 @@
   const ghost = (n, seed) => Array.from({ length: n }, (_, i) => ({ id: -1 - i - seed * 100, c: 'w', k: 'num', v: 0 }));
 
   function makeView(S, seat, offline) {
-    const cfgKeys = ['hand', 'mercy', 'mercyOn', 'stack', 'sevenZero', 'forcePlay', 'twins', 'unoPenalty', 'target'];
+    const cfgKeys = ['hand', 'mercy', 'mercyOn', 'mercyEnd', 'stack', 'sevenZero', 'forcePlay', 'twins', 'unoPenalty', 'target'];
     const cfg = {}; cfgKeys.forEach((k) => (cfg[k] = S.cfg[k]));
     let fx = null;
     if (S.fx) {

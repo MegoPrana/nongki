@@ -25,6 +25,7 @@
     hand: 7,           // starting hand size
     mercy: 25,         // eliminated at this many cards
     mercyOn: true,
+    mercyEnd: false,   // true: the round ends as soon as anyone is knocked out
     stack: true,       // draw cards can be stacked
     sevenZero: true,   // 7 = swap hands, 0 = pass hands
     forcePlay: false,  // true: must play when you can, and must play a drawn playable card
@@ -167,6 +168,18 @@
     log(s, `${p.name} pegang ${s.cfg.mercy}+ kartu. Tereliminasi, tanpa ampun!`);
     const left = alive(s);
     if (left.length === 1) finish(s, s.players.indexOf(left[0]));
+    else if (s.cfg.mercyEnd && left.length) {
+      // Sudden death: whoever holds the fewest cards wins; a tie goes to the first one in play order after the knocked-out player.
+      let best = -1;
+      for (let k = 1; k < s.players.length; k++) {
+        const i = (pi + s.dir * k + s.players.length * k) % s.players.length;
+        const q = s.players[i];
+        if (q.out) continue;
+        if (best < 0 || q.hand.length < s.players[best].hand.length) best = i;
+      }
+      log(s, `Aturan tumbang = selesai: ronde berakhir, ${s.players[best].name} paling sedikit kartunya.`);
+      finish(s, best);
+    }
     return true;
   }
 
