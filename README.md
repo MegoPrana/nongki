@@ -2,4 +2,4 @@
 
 Game kartu tanpa ampun ala tongkrongan. Main lawan bot, atau bareng teman lewat kode room (tanpa login).
 
-Main di: https://hizriyan.github.io/nongki/
+Main di: https://megoprana.github.io/nongki/
