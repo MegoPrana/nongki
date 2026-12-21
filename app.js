@@ -560,7 +560,7 @@
         else if (e.t === 'rotate') html = `<h2>Oper kartu${e.times > 1 ? ' ×' + e.times : ''}!</h2><p>Semua kartu pindah ke pemain berikutnya</p>`;
         else if (e.t === 'skipped') html = `${SKIPX}<h2>${e.all ? 'Semua kena SKIP!' : 'Kena SKIP!'}</h2><div class="who">${e.who.map(avHTML).join('')}</div><p>${e.who.map(names).join(', ')} dilewati</p>`;
         else if (e.t === 'reverse') html = `<h2>${e.changed ? 'Arah berbalik!' : 'Arah tetap!'}</h2><p>${e.n > 1 ? `Reverse ×${e.n}, ` : ''}sekarang ${e.dir === 1 ? 'searah jarum jam' : 'berlawanan arah jarum jam'}</p>`;
-        else if (e.t === 'mercy') html = `<div class="who">${avHTML(e.who)}</div><h2>Tumbang!</h2><p>${names(e.who)} pegang terlalu banyak kartu</p>`;
+        else if (e.t === 'mercy') html = `<div class="who">${avHTML(e.who)}</div><h2>${esc(s.players[e.who].name.toUpperCase())} TUMBANG!</h2><p>${e.who === ME ? 'Kamu' : names(e.who)} pegang terlalu banyak kartu</p>`;
         else if (e.t === 'hit') html = `<div class="who">${avHTML(e.who)}</div><h2>Makan +${e.n}!</h2><p>${names(e.who)} ambil ${e.n} kartu</p>`;
         else if (e.t === 'caught') html = `<h2>Ketahuan!</h2><p>${names(e.by)} menangkap ${names(e.who)} lupa teriak UNO. +${e.n} kartu</p>`;
         else if (e.t === 'twins') html = `<h2>Kembar ×${e.n}!</h2><p>${names(e.who)} keluarkan ${e.n} kartu sekaligus</p>`;
@@ -626,7 +626,7 @@
   }
 
   // ---------- online: host runs the rules, friends send actions ----------
-  const BUILD = 'r20'; // shown on the room screen so everyone can check they run the same version
+  const BUILD = 'r21'; // shown on the room screen so everyone can check they run the same version
   $('verTag').textContent = 'versi ' + BUILD;
   $('wReq').textContent = (Net.usePeer() ? 'Cukup bagikan link game ini dan kode room-nya, tanpa login. ' : 'Syarat: semua pemain login Claude dan diundang lewat tombol Share sebagai Editor. ') + 'Pengaturan dek dan aturan diambil dari lobi host.';
   const ON = { diag: '', conn: false, mode: 'solo', room: null, code: '', hostPeer: null, seatByCid: {}, lastSeq: {}, mySeq: 0, acts: [], online: new Set(), order: {}, peers: [], beat: 0, hostGone: 0, bots: 0, error: '' };
