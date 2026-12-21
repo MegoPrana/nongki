@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NONGKI!</title>
+<meta name="claude:search" content="NONGKI! is a fast, brutal shedding card game in the browser, in the style of no-mercy rules: stack draw cards, swap hands on 7, pass hands on 0, and get knocked out at 25 cards. Play against bots or online with friends in a room joined by code, with a host who sets how many of each card goes in the deck. Night hangout look with a woven mat table and bright red, yellow, green and blue cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#24112a;--bg2:#341a3b;--mat:#7a5434;--mat2:#8e6440;--ink:#fbf3ea;--mute:#d9c4d6;--lamp:#ffd23f;--r:#e5383b;--y:#f7b801;--g:#2fa84f;--b:#1f7ae0;--wild:#17131a;--rad:14px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+h1,h2,h3{font-family:Bungee,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.hide{display:none!important}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;background:var(--bg2);border:2px solid #ffffff22;font-weight:800}
+.btn.main{background:var(--lamp);color:#24112a;border-color:var(--lamp)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* lobby */
+#lobby{min-height:100%;background:radial-gradient(ellipse at 50% -10%,#ffd23f33,transparent 55%),var(--bg)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;max-width:1180px;margin:0 auto;padding:36px 20px 24px}
+.hero h1{font-size:clamp(52px,11vw,112px);color:var(--lamp);text-shadow:0 6px 0 #00000055;letter-spacing:.5px}
+.hero p.tag{font-size:19px;color:var(--mute);margin:10px 0 22px;max-width:30em}
+.fan{position:relative;height:300px}
+.fan .card{position:absolute;left:50%;top:40px;--w:118px;transform-origin:50% 140%}
+.form{display:grid;gap:14px;max-width:460px}
+.form label{font-weight:600;font-size:14px;color:var(--mute)}
+.form input[type=text]{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 14px;border-radius:12px;border:2px solid #ffffff22;background:#ffffff10;color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-width:48px;min-height:44px;border-radius:12px;background:#ffffff10;border:2px solid #ffffff22;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--lamp);color:#24112a;border-color:var(--lamp)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:13px;color:var(--mute)}
+.band{background:var(--bg2);padding:28px 20px 40px}
+.wrap{max-width:1180px;margin:0 auto}
+.band h2{font-size:28px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:16px}
+.opt{display:flex;align-items:center;gap:12px;background:#ffffff0c;border-radius:12px;padding:8px 10px}
+.opt .card{--w:38px;flex:none}
+.opt .lbl{flex:1;font-weight:600;font-size:14px;line-height:1.25}
+.opt .lbl small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:36px;height:36px;border-radius:10px;background:#ffffff14;font-weight:800;font-size:18px}
+.step output{width:34px;text-align:center;font-weight:800}
+.tog{display:flex;align-items:center;gap:12px;background:#ffffff0c;border-radius:12px;padding:10px 12px;min-height:56px}
+.tog input{width:22px;height:22px;accent-color:var(--lamp)}
+.total{font-family:Bungee;font-size:22px;color:var(--lamp)}
+.rules{margin-top:22px;background:#ffffff0c;border-radius:12px;padding:4px 16px}
+.rules summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.rules ul{margin:0 0 14px;padding-left:20px;color:var(--mute)}
+.rules li{margin:4px 0}
+
+/* table */
+#game{--pile:clamp(54px,min(22vw,15vh,15dvh),118px);--hc:clamp(50px,min(20vw,13vh,13dvh),96px);position:fixed;inset:0;height:100dvh;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;background:
+  radial-gradient(ellipse at 50% 45%,#ffd23f2e,transparent 60%),
+  repeating-linear-gradient(45deg,var(--mat) 0 14px,var(--mat2) 14px 28px),var(--mat)}
+#game::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 45%,#1a0a1fcc 100%);pointer-events:none}
+.bar{position:relative;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#24112ae6}
+.bar h1{font-size:22px;color:var(--lamp)}
+.bar .sp{flex:1}
+.bar .sc{font-size:13px;color:var(--mute)}
+.seats{position:relative;display:flex;align-items:center;gap:6px;padding:8px 10px;overflow-x:auto;scrollbar-width:none}
+.seats .in{display:flex;align-items:center;gap:6px;width:max-content;margin:0 auto}
+.arr{flex:none;width:26px;height:26px;border-radius:50%;background:var(--lamp);color:#24112a;display:grid;place-items:center;box-shadow:0 2px 0 #0005}
+.arr svg{width:16px;height:16px}
+.arr.l svg{transform:rotate(180deg)}
+.youchip{flex:none;font-size:12px;font-weight:800;background:#24112ad9;border-radius:10px;padding:4px 8px}
+.seat{flex:none;display:flex;align-items:center;gap:8px;background:#24112ad9;border:2px solid transparent;border-radius:16px;padding:6px 10px 6px 6px;min-width:0}
+.seat.turn{border-color:var(--lamp);box-shadow:0 0 0 4px #ffd23f40}
+.seat.out{opacity:.45}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:Bungee;font-size:16px;color:#24112a;flex:none}
+.seat .nm{font-weight:800;font-size:14px;line-height:1.1}
+.seat>div{min-width:auto}
+.seat .ct{font-size:13px;color:var(--mute)}
+.seat .ct b{color:var(--ink)}
+.badge{font-family:Bungee;font-size:11px;padding:2px 6px;border-radius:6px;background:var(--lamp);color:#24112a}
+.catch{background:#fff;color:var(--r);border:3px solid var(--r);border-radius:999px;padding:8px 16px;font-family:Bungee;font-size:15px;min-height:46px;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.mid{position:relative;display:grid;place-items:center;min-height:0;overflow:hidden}
+.piles{display:flex;align-items:center;gap:clamp(18px,5vw,48px)}
+.pile{position:relative}
+.pile .card{--w:var(--pile)}
+#drawBtn{position:relative;border-radius:var(--rad)}
+#drawBtn .card+.card{position:absolute;left:4px;top:-4px}
+#drawBtn:disabled{cursor:default}
+#drawBtn.can .card:last-child{box-shadow:0 0 0 4px var(--lamp)}
+.dlabel{display:block;text-align:center;font-size:12px;color:var(--ink);margin-top:8px;font-weight:600;text-shadow:0 1px 2px #000}
+.ring{position:absolute;inset:calc(var(--pile) * -.17);border-radius:calc(var(--pile) * .24);border:calc(var(--pile) * .11) solid var(--cc,#fff);box-shadow:0 0 0 3px #fff,0 0 24px var(--cc,#fff)}
+.dir{font-family:Bungee;font-size:13px;color:var(--ink);text-shadow:0 1px 2px #000;text-align:center;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.dir .arr{width:30px;height:30px}
+.orbit{position:absolute;left:50%;top:50%;width:min(86vw,420px);aspect-ratio:1.6;transform:translate(-50%,-56%);pointer-events:none;opacity:.55}
+.orbit svg{width:100%;height:100%;animation:orb 9s linear infinite}
+.orbit.l svg{animation-direction:reverse}
+@keyframes orb{to{transform:rotate(360deg)}}
+.stackb{position:absolute;top:-22px;right:-30px;font-family:Bungee;font-size:clamp(16px,3vh,22px);z-index:2;background:var(--r);color:#fff;padding:4px 10px;border-radius:12px;transform:rotate(8deg);box-shadow:0 4px 0 #0005}
+.banner{position:relative;justify-self:center;max-width:min(94%,640px);text-align:center;background:#24112af0;padding:5px 14px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto 4px}
+.dock{position:relative;background:#24112af2;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+.acts{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.status{font-weight:800;font-size:15px;text-align:center;flex-basis:100%}
+.status.me{color:var(--lamp)}
+#unoBtn{font-family:Bungee;font-size:18px;background:var(--r);border-color:var(--r);color:#fff}
+#unoBtn.on{background:var(--lamp);border-color:var(--lamp);color:#24112a}
+.hand{overflow-x:auto;overflow-y:hidden;padding:calc(var(--hc) * .24) 0 6px;scrollbar-width:thin;touch-action:pan-x;cursor:grab;overscroll-behavior-x:contain}
+.hand .in{display:flex;width:max-content;margin:0 auto;padding:0 16px}
+.hand .card{--w:var(--hc);flex:none;transition:transform .15s}
+.hand .card+.card{margin-left:calc(var(--w) * -0.34)}
+.hint{font-size:12px;color:var(--mute);text-align:center}
+.hand .card.ok{transform:translateY(calc(var(--hc) * -.15));box-shadow:0 0 0 3px var(--lamp),0 8px 14px #0007;cursor:pointer}
+.hand .card.ok:hover{transform:translateY(-22px)}
+.hand .card.no{filter:brightness(.6) saturate(.7)}
+.logbox{font-size:12px;color:var(--mute);max-height:0;overflow:hidden;transition:max-height .2s}
+.logbox.open{max-height:160px;overflow:auto}
+
+/* cards */
+.card{--w:90px;width:var(--w);height:calc(var(--w) * 1.5);border-radius:calc(var(--w) * .12);background:#fff;padding:calc(var(--w) * .06);position:relative;box-shadow:0 4px 10px #0006;user-select:none;display:block}
+.card .f{position:absolute;inset:calc(var(--w) * .06);border-radius:calc(var(--w) * .08);background:var(--cc);overflow:hidden;display:grid;place-items:center}
+.card .f::before{content:"";position:absolute;width:86%;height:62%;border-radius:50%;background:#fff;transform:rotate(-28deg)}
+.card.w .f::before{background:conic-gradient(var(--r) 0 25%,var(--y) 0 50%,var(--g) 0 75%,var(--b) 0)}
+.card .gl{position:relative;font-family:Bungee;font-size:calc(var(--w) * .42);color:var(--cc);line-height:1;-webkit-text-stroke:calc(var(--w) * .012) #24112a;text-shadow:calc(var(--w) * .025) calc(var(--w) * .025) 0 #24112a;display:grid;place-items:center}
+.card.w .gl{color:#fff}
+.card .gl svg{width:calc(var(--w) * .5);height:calc(var(--w) * .5);filter:drop-shadow(calc(var(--w) * .02) calc(var(--w) * .02) 0 #24112a)}
+.card .gl.sm{font-size:calc(var(--w) * .3)}
+.card .gl .rv{display:block;margin-top:calc(var(--w) * -.02);color:#fff}
+.card .gl .rv svg{width:calc(var(--w) * .3);height:calc(var(--w) * .3)}
+.card.k-wrd4 .gl{font-size:calc(var(--w) * .34)}
+.card .cn{position:absolute;font-family:Bungee;color:#fff;font-size:calc(var(--w) * .16);line-height:1;-webkit-text-stroke:calc(var(--w) * .008) #24112a}
+.card .cn svg{width:calc(var(--w) * .16);height:calc(var(--w) * .16)}
+.card .cn.a{left:calc(var(--w) * .1);top:calc(var(--w) * .09)}
+.card .cn.b{right:calc(var(--w) * .1);bottom:calc(var(--w) * .09);transform:rotate(180deg)}
+.card.r{--cc:var(--r)}.card.y{--cc:var(--y)}.card.g{--cc:var(--g)}.card.b{--cc:var(--b)}.card.w{--cc:var(--wild)}
+.card.back .f{background:repeating-linear-gradient(45deg,#341a3b 0 8px,#24112a 8px 16px)}
+.card.back .f::before{background:var(--lamp)}
+.card.back .gl{color:#24112a;font-size:calc(var(--w) * .16);-webkit-text-stroke:0;text-shadow:none;transform:rotate(-28deg)}
+.card.pop{animation:pop .28s ease-out}
+@keyframes pop{from{transform:scale(1.25) rotate(-8deg);opacity:.4}}
+.mini{display:inline-flex}
+.mini .card{--w:16px;margin-left:-9px;box-shadow:none;padding:1px}
+.mini .card:first-child{margin-left:0}
+
+/* modal */
+.modal{position:fixed;inset:0;background:#0b040ecc;display:grid;place-items:center;padding:16px;z-index:10}
+.sheet{background:var(--bg2);border-radius:20px;padding:20px;max-width:480px;max-height:92dvh;overflow:auto;width:100%;text-align:center;box-shadow:0 20px 50px #000a}
+.sheet h2{font-size:26px;margin-bottom:8px}
+.sheet p{color:var(--mute);margin:0 0 16px}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors button{min-height:72px;border-radius:14px;font-family:Bungee;font-size:18px;color:#fff;text-shadow:0 2px 0 #0006}
+.targets{display:grid;gap:8px}
+.targets button{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:#ffffff10;text-align:left;font-weight:800}
+.res{text-align:left;display:grid;gap:6px;margin:12px 0 18px}
+.res div{display:flex;justify-content:space-between;gap:10px;background:#ffffff0c;border-radius:10px;padding:8px 12px}
+.fx{position:fixed;inset:0;display:grid;place-items:center;z-index:15;pointer-events:none;background:#0b040e99;padding:16px}
+.fx.light{background:transparent}
+.fx.light .box{background:#24112ae8;border-radius:18px;padding:14px 20px}
+.fx.light h2{font-size:clamp(28px,7vw,44px)}
+.flyer.hi{z-index:17}
+.fx .skipx{display:inline-grid;place-items:center;width:90px;height:90px;border-radius:50%;background:var(--r);color:#fff;margin-bottom:6px}
+.fx .skipx svg{width:60px;height:60px}
+.fx .box{text-align:center;max-width:620px;animation:zoom .35s cubic-bezier(.2,1.6,.4,1)}
+.fx h2{font-size:clamp(34px,9vw,64px);color:var(--lamp);text-shadow:0 5px 0 #000a}
+.fx p{font-weight:800;font-size:18px;margin:10px 0 0;text-shadow:0 2px 4px #000}
+.fx .who{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:12px}
+.fx .who .av{width:64px;height:64px;font-size:26px}
+.fx .swapA{animation:slideA 1.2s ease-in-out}.fx .swapB{animation:slideB 1.2s ease-in-out}
+@keyframes slideA{50%{transform:translateX(82px)}}@keyframes slideB{50%{transform:translateX(-82px)}}
+.fx .spin{width:90px;height:90px;color:var(--lamp);animation:spin 1s linear infinite;margin:0 auto 8px;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes zoom{from{transform:scale(.4);opacity:0}}
+.fx .reveal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px;max-width:560px}
+.fx .reveal .card{--w:52px;animation:pop .25s ease-out}
+.fx .count{font-family:Bungee;font-size:22px;margin-top:10px}
+.pick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 16px}
+.pick label{cursor:pointer;position:relative}
+.pick input{position:absolute;opacity:0}
+.pick .card{--w:clamp(64px,21vw,84px);transition:transform .12s;opacity:.45}
+.pick input:checked+.card{opacity:1;transform:translateY(-8px);box-shadow:0 0 0 3px var(--lamp)}
+.pick input:focus-visible+.card{outline:3px solid #fff}
+.flyer{position:fixed;z-index:14;pointer-events:none}
+.card.ghost{box-shadow:0 18px 30px #000a}
+#discard.hot .ring{animation:pulse .5s infinite alternate}
+#discard.hot::after{content:"Lepas di sini";position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:13px;background:var(--lamp);color:#24112a;padding:3px 10px;border-radius:999px}
+.hand .card.ok{touch-action:pan-x}
+.flyer .card{--w:var(--pile,90px)}
+.hand .card.new{animation:drop .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes drop{from{transform:translateY(-70px) scale(.7);opacity:0}}
+.ord .slot{position:relative;padding:0;border-radius:10px}
+.ord .slot .card{opacity:.45}
+.ord .slot.on .card,.ord div.slot .card{opacity:1;transform:translateY(-8px);box-shadow:0 0 0 3px var(--lamp)}
+.ord .num{position:absolute;z-index:2;top:-14px;left:50%;transform:translateX(-50%);background:var(--lamp);color:#24112a;font-family:Bungee;font-size:14px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+#wait{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0,#ffd23f33,transparent 60%),var(--bg)}
+.wbox{width:100%;max-width:460px;background:var(--bg2);border-radius:20px;padding:24px;display:grid;gap:14px;text-align:center}
+.wbox h2{font-size:28px;color:var(--lamp)}
+.wide{width:100%}
+.or{margin:4px 0 0;color:var(--mute);font-size:14px}
+#wJoinForm{flex-wrap:nowrap}
+#wJoinForm input{flex:1;min-height:44px;font:inherit;font-size:16px;padding:8px 14px;border-radius:12px;border:2px solid #ffffff22;background:#ffffff10;color:var(--ink)}
+.code{font-family:Bungee;font-size:40px;color:var(--lamp);letter-spacing:2px}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px;text-align:left}
+.plist li{display:flex;align-items:center;gap:10px;background:#ffffff0c;border-radius:12px;padding:6px 10px;font-weight:700}
+.plist .av{width:32px;height:32px;font-size:14px}
+#wHostCtl .seg{justify-content:center}
+.toast{position:fixed;left:50%;bottom:30%;transform:translateX(-50%);background:var(--r);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:20;max-width:90%;text-align:center}
+@media(max-height:720px){
+  .bar{padding:4px 10px}.bar h1{font-size:18px}.bar .btn{min-height:36px;padding:4px 12px;font-size:14px}
+  .seats{padding:4px 10px}.seat .mini{display:none}.seat{padding:3px 8px 3px 3px}.seat .av{width:30px;height:30px;font-size:13px}
+  .dir{margin-top:8px}.banner{font-size:13px;padding:3px 10px}
+  .acts{margin-bottom:0;gap:8px}.acts .btn,.catch{min-height:40px;padding:6px 14px}.status{font-size:13px}
+  .orbit{width:min(70vw,52vh)}
+}
+@media(max-height:520px){.banner{display:none}.dir{font-size:11px}}
+@media(max-width:600px){
+  .bar .sc{display:none}
+  .bar{padding:6px 10px;gap:8px}.bar h1{font-size:18px}.bar .btn{min-height:40px;padding:6px 12px;font-size:14px}
+  .seat{flex-direction:column;padding:4px 6px;gap:2px;border-radius:12px;text-align:center;position:relative}.seat>div{display:flex;flex-direction:column;align-items:center}
+  .seat .catch{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:12px;padding:4px 8px;min-height:30px;z-index:2}.seat .av{width:30px;height:30px;font-size:13px}
+  .seat .mini,.seat .pt,.youchip{display:none}.seat .nm{font-size:12px;white-space:nowrap;max-width:8ch;overflow:hidden;text-overflow:ellipsis}.seat .ct{font-size:12px;white-space:nowrap}
+  .seats .in,.seats{gap:4px}.arr{width:20px;height:20px}.arr svg{width:13px;height:13px}.seat .badge{display:none}
+  .banner{font-size:13px;padding:4px 10px}
+  .dock{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .acts{gap:8px;margin-bottom:2px}.status{font-size:14px}
+  .acts .btn{min-height:46px;padding:8px 16px}
+  .hand .card+.card{margin-left:calc(var(--w) * -0.42)}
+}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr);padding-top:20px}.fan{height:220px;order:-1}.fan .card{--w:90px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="lobby">
+  <div class="hero">
+    <div>
+      <h1>NONGKI!</h1>
+      <span id="verTag" style="display:inline-block;font:600 12px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.1);opacity:.85;margin:2px 0 6px"></span>
+      <p class="tag">Kartu tanpa ampun ala tongkrongan. Numpuk +10, tukar kartu, oper kartu, dan siapa yang pegang 25 kartu langsung tumbang.</p>
+      <form class="form" id="startForm">
+        <div><label for="name">Nama kamu</label><input type="text" id="name" maxlength="16" placeholder="Misal: Bro" autocomplete="nickname"></div>
+        <div><label>Jumlah bot</label><div class="seg" id="botSeg"></div></div>
+        <div class="row">
+          <button class="btn main" type="submit">Main lawan bot</button>
+          <button class="btn" type="button" id="onlineBtn">Main bareng teman</button>
+        </div>
+        <p class="note">Main bareng teman: satu orang bikin room, yang lain gabung pakai kodenya.</p>
+      </form>
+    </div>
+    <div class="fan" id="fan" aria-hidden="true"></div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="row" style="justify-content:space-between">
+        <div><h2>Atur dek (host)</h2><p class="note">Atur jumlah tiap kartu. Total dek: <span class="total" id="deckTotal">168</span> kartu</p></div>
+        <div class="seg" id="presets"></div>
+      </div>
+      <div class="grid" id="counts"></div>
+      <div class="grid" id="rulesOpts"></div>
+      <details class="rules">
+        <summary>Aturan singkat</summary>
+        <ul>
+          <li>Mainkan kartu dengan warna, angka, atau simbol yang sama. Kartu Wild bisa kapan saja.</li>
+          <li>Tidak bisa (atau tidak mau) main? Ambil 1 kartu, simpan, dan giliranmu lewat. Kalau aturan "wajib main" mati, kamu boleh pura-pura tidak punya kartu.</li>
+          <li>Kartu kembar (sama jenis/angka, bukan kartu tambah atau Roulette) boleh dikeluarkan bareng: 2 Skip = 2 orang dilewati, 2 kartu 0 = oper 2 kali, 7 berapa pun tetap tukar 1 kali. Kartu pertama harus cocok dengan meja, urutan berikutnya kamu yang tentukan, dan kartu terakhir jadi paling atas.</li>
+          <li>Numpuk: kartu tambah tidak bisa dikembar. Balas kartu tambah lawan, apa pun warnanya, dengan kartu tambah yang nilainya sama atau lebih besar (+2 → +2/+4/+6/+10, +4 → +4/+6/+10, +6 → +6/+10, +10 → +10). Yang tidak bisa balas ambil semuanya dan kehilangan giliran.</li>
+          <li>Skip melewati 1 pemain. Skip Semua: kamu jalan lagi. Reverse membalik arah (berdua: kamu jalan lagi).</li>
+          <li>Buang Semua Warna: pilih kartu lain yang warnanya sama untuk ikut dibuang. Kalau dikeluarkan kembar dengan kartu Buang lain, efek buang warnanya hilang.</li>
+          <li>Wild Roulette: pemain berikutnya pilih warna lalu buka kartu sampai ketemu warna itu, semua kartu yang dibuka jadi miliknya. Roulette tidak bisa dipakai untuk balas kartu tambah dan tidak bisa dikembar.</li>
+          <li>7: tukar semua kartu dengan pemain pilihanmu. 0: semua oper kartu ke pemain berikutnya.</li>
+          <li>Sisa 1 kartu? Tekan UNO! Kalau ketahuan lupa sebelum pemain berikutnya jalan, +2 kartu.</li>
+          <li>Pegang 25 kartu atau lebih: tereliminasi. Menang ronde kalau kartumu habis atau tinggal kamu sendiri.</li>
+          <li>Poin: angka = nilainya, kartu aksi berwarna 20, Wild 50, tiap lawan yang tereliminasi 250. Yang duluan sampai target menang game.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="wait" class="hide" aria-label="Room online">
+  <div class="wbox">
+    <h2>Main bareng teman</h2>
+    <div id="wChoose">
+      <button class="btn main wide" id="wHost" type="button">Bikin room baru</button>
+      <button class="btn wide hide" id="wResume" type="button">Lanjutkan room</button>
+      <p class="or">atau gabung ke room teman</p>
+      <form class="row" id="wJoinForm"><input type="text" id="wCode" maxlength="20" placeholder="Kode room, misal nk7f3a" autocomplete="off" autocapitalize="off"><button class="btn" type="submit">Gabung</button></form>
+      <p class="note" id="wReq">Pengaturan dek dan aturan diambil dari lobi host.</p>
+    </div>
+    <div id="wRoom" class="hide">
+      <p class="note">Kode room</p>
+      <div class="row" style="justify-content:center"><div class="code" id="wCodeShow"></div><button class="btn" id="wCopy" type="button">Salin</button></div>
+      <p id="wGuest"></p>
+      <ul class="plist" id="wList"></ul>
+      <div id="wHostCtl">
+        <label class="note">Tambah bot</label>
+        <div class="seg" id="wBots"></div>
+        <button class="btn main wide" id="wStart" type="button" style="margin-top:14px">Mulai</button>
+      </div>
+    </div>
+    <p class="note" id="wMsg" role="status"></p>
+    <p class="note" id="wDiag" style="font-size:12px;opacity:.8;white-space:pre-line;text-align:left"></p>
+    <button class="btn" id="wBack" type="button">Kembali ke lobi</button>
+  </div>
+</section>
+
+<section id="game" class="hide" aria-label="Meja permainan">
+  <div class="bar">
+    <h1>NONGKI!</h1>
+    <span class="sc" id="roundInfo"></span>
+    <span class="sp"></span>
+    <button class="btn" id="soundBtn" type="button">Suara</button>
+    <button class="btn" id="logBtn" type="button">Log</button>
+    <button class="btn" id="quitBtn" type="button">Keluar</button>
+  </div>
+  <div class="seats" id="seats"></div>
+  <div class="banner" id="banner"></div>
+  <div class="mid">
+    <div class="orbit" id="orbit" aria-hidden="true"><svg viewBox="0 0 160 100" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-linecap="round"><ellipse cx="80" cy="50" rx="74" ry="44" stroke-dasharray="6 9"/><path d="M150 44l4 8 6-6M10 56l-4-8-6 6"/></svg></div>
+    <div>
+      <div class="piles">
+        <div class="pile"><button id="drawBtn" type="button" aria-label="Ambil kartu"></button><span class="dlabel" id="drawLabel"></span></div>
+        <div class="pile" id="discard"></div>
+      </div>
+      <div class="dir" id="dirInfo"></div>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="logbox" id="logbox"></div>
+    <div class="acts">
+      <div class="status" id="status"></div>
+      <button class="btn main" id="takeBtn" type="button">Ambil kartu</button>
+      <button class="btn hide" id="passBtn" type="button">Lewat</button>
+      <button class="btn" id="unoBtn" type="button">UNO!</button>
+      <button class="catch hide" id="catchBtn" type="button">Tangkap!</button>
+    </div>
+    <div class="hand" id="hand" aria-label="Kartu kamu"></div>
+  </div>
+</section>
+
+<div class="modal hide" id="modal"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="fx hide" id="fx" aria-live="polite"></div>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script src="engine.js"></script>
+<script src="bot.js"></script>
+<script src="net.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

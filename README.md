@@ -1,2 +1,5 @@
-# nongki
-Game Uno Dengan Aturan Tongkrongan Saya
+# NONGKI!
+
+Game kartu tanpa ampun ala tongkrongan. Main lawan bot, atau bareng teman lewat kode room (tanpa login).
+
+Main di: https://hizriyan.github.io/nongki/
