@@ -49,10 +49,39 @@
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const src = actx.createBufferSource(); src.buffer = b; return src;
   }
+  function tone(fr, at, len, type, vol) {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(fr, at);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    o.connect(g).connect(actx.destination); o.start(at); o.stop(at + len + 0.02);
+  }
   function sfx(kind, delay = 0) {
     if (muted || !actx || actx.state !== 'running') return;
     const t = actx.currentTime + delay / 1000;
     const g = actx.createGain(), f = actx.createBiquadFilter();
+    if (kind === 'win') { // bright fanfare: rising arpeggio, then a held chord with sparkle
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((fr, i) => tone(fr, t + i * 0.11, 0.16, 'square', 0.12));
+      [523.25, 659.25, 783.99, 1046.5].forEach((fr) => tone(fr, t + 0.48, 0.9, 'triangle', 0.13));
+      for (let i = 0; i < 6; i++) tone(2093 + i * 260, t + 0.55 + i * 0.07, 0.08, 'sine', 0.05);
+      return;
+    }
+    if (kind === 'ko') { // sad trombone "wah wah wah waaah" plus a thud
+      const steps = [[311, 0.0, 0.32], [293.7, 0.36, 0.32], [277.2, 0.72, 0.32], [261.6, 1.08, 1.0]];
+      steps.forEach(([fr, at, len], i) => {
+        const o = actx.createOscillator(), lp = actx.createBiquadFilter(), og = actx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(fr, t + at);
+        if (i === 3) { o.frequency.linearRampToValueAtTime(fr * 0.94, t + at + len); const lfo = actx.createOscillator(), lg = actx.createGain(); lfo.frequency.value = 6; lg.gain.value = 5; lfo.connect(lg).connect(o.frequency); lfo.start(t + at); lfo.stop(t + at + len); }
+        lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t + at); lp.frequency.linearRampToValueAtTime(1300, t + at + 0.08); lp.frequency.linearRampToValueAtTime(600, t + at + len);
+        og.gain.setValueAtTime(0.0001, t + at); og.gain.exponentialRampToValueAtTime(0.22, t + at + 0.04); og.gain.setValueAtTime(0.22, t + at + len - 0.08); og.gain.exponentialRampToValueAtTime(0.0001, t + at + len);
+        o.connect(lp).connect(og).connect(actx.destination); o.start(t + at); o.stop(t + at + len + 0.02);
+      });
+      const o = actx.createOscillator(), og = actx.createGain();
+      o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25);
+      og.gain.setValueAtTime(0.5, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(og).connect(actx.destination); o.start(t); o.stop(t + 0.32);
+      return;
+    }
     if (kind === 'draw') { // soft swish as a card slides off the pile
       const n = noise(0.18); f.type = 'bandpass'; f.Q.value = 1.2;
       f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(5000, t + 0.15);
@@ -566,6 +595,7 @@
         else if (e.t === 'twins') html = `<h2>Kembar ×${e.n}!</h2><p>${names(e.who)} keluarkan ${e.n} kartu sekaligus</p>`;
         else if (e.t === 'roulette') html = `<div class="who">${avHTML(e.who)}</div><h2>Roulette!</h2><p>${names(e.who)} cari kartu ${E.COLOR_NAME[e.color]}</p><div class="reveal" id="rv"></div><div class="count" id="rvc"></div>`;
         box.innerHTML = `<div class="box">${html}</div>`;
+        if (e.t === 'mercy') sfx('ko');
         box.classList.toggle('light', e.t === 'swap' || e.t === 'rotate');
         box.classList.remove('hide');
         if (e.t === 'swap') {
@@ -605,6 +635,8 @@
     const r = s.result, w = s.players[r.winner];
     const rows = r.rows.map((x) => `<div><span>${esc(s.players[x.i].name)}</span><span>${x.mercy ? 'Tumbang · 250' : `${x.cards} kartu · ${x.pts}`}</span></div>`).join('');
     const board = s.players.slice().sort((a, b) => b.score - a.score).map((p) => `<div><span>${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
+    const key = `${s.round}.${r.winner}.${s.players.map((p) => p.score).join(',')}`;
+    if (showResult.key !== key) { showResult.key = key; sfx('win'); }
     const title = r.champion ? `${esc(w.name)} juara!` : `${esc(w.name)} menang ronde`;
     const nextBtn = ON.mode === 'client' ? '' : `<button class="btn main" data-x="next">${r.champion ? 'Game baru' : 'Ronde berikutnya'}</button>`;
     const wait = ON.mode === 'client' ? '<p>Menunggu host mulai ronde berikutnya...</p>' : '';
@@ -626,7 +658,7 @@
   }
 
   // ---------- online: host runs the rules, friends send actions ----------
-  const BUILD = 'r21'; // shown on the room screen so everyone can check they run the same version
+  const BUILD = 'r22'; // shown on the room screen so everyone can check they run the same version
   $('verTag').textContent = 'versi ' + BUILD;
   $('wReq').textContent = (Net.usePeer() ? 'Cukup bagikan link game ini dan kode room-nya, tanpa login. ' : 'Syarat: semua pemain login Claude dan diundang lewat tombol Share sebagai Editor. ') + 'Pengaturan dek dan aturan diambil dari lobi host.';
   const ON = { diag: '', conn: false, mode: 'solo', room: null, code: '', hostPeer: null, seatByCid: {}, lastSeq: {}, mySeq: 0, acts: [], online: new Set(), order: {}, peers: [], beat: 0, hostGone: 0, bots: 0, error: '' };
